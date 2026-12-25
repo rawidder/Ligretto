@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ligretto-Zähler</title>
+<meta name="description" content="Punktezähler für Ligretto, läuft auch ohne Internet.">
+<meta name="theme-color" content="#2b0f45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ligretto">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Rubik;font-weight:300 900;font-display:swap;src:url(rubik-latin-ext.woff2) format('woff2');unicode-range:U+20, U+A0, U+100-130, U+132-151, U+154-161, U+164-17F, U+192, U+1FC-1FF, U+218-21B, U+237, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020, U+20AA, U+20AE, U+20B4, U+20B8-20B9, U+20BD}
+@font-face{font-family:Rubik;font-weight:300 900;font-display:swap;src:url(rubik-latin.woff2) format('woff2');unicode-range:U+20-7E, U+A0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17121c);--ink:light-dark(#1b1420,#f8f3fb);--soft:light-dark(#efeaf2,#2b2432);--line:light-dark(#8d8496,#83788d);--dark:#1b1420}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Rubik,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;background:var(--soft);border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block}
+.main{background:var(--ink);color:var(--bg);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{display:flex;align-items:center;gap:6px;padding:8px 12px}
+#end{padding:0 11px}
+#title{font-size:20px;line-height:1.1;font-weight:800;flex:1}
+#end.hit{background:#d8203a;color:#fff}
+header .ic{width:44px;padding:0;display:grid;place-items:center}
+</style>
+<style>
+#logo{flex:none;margin:0;display:flex;justify-content:center;background:#2b0f45;padding:calc(10px + env(safe-area-inset-top)) 12px 12px;overflow:hidden;cursor:pointer}
+#logo i{font:800 30px/1 Rubik,system-ui,sans-serif;color:var(--dark);background:var(--c);width:min(42px,11.4vw);height:48px;margin:0 -1px;display:grid;place-items:center;border:3px solid #fff;border-radius:8px;box-shadow:0 3px 0 rgb(0 0 0/.45);transform:translateY(var(--y)) rotate(var(--r));animation:deal .55s cubic-bezier(.2,1.5,.4,1) calc(var(--k)*70ms) backwards}
+#logo.go i{animation:hop .6s ease-out calc(var(--k)*60ms)}
+@keyframes deal{from{transform:translate(-60vw,60px) rotate(-200deg);opacity:0}}
+@keyframes hop{35%{transform:translateY(-9px) rotate(calc(var(--r)*-1.6)) scale(1.12)}70%{transform:translateY(4px) rotate(var(--r))}}
+@media(max-height:520px){#logo{padding:calc(4px + env(safe-area-inset-top)) 12px 6px}#logo i{height:32px;font-size:20px;border-width:2px}}
+</style>
+<h1 id="logo" aria-label="Ligretto"><i style="--k:0;--c:#ff5a4d;--r:-9deg;--y:3px">L</i><i style="--k:1;--c:#ffd440;--r:5deg;--y:-1px">i</i><i style="--k:2;--c:#4aa3ff;--r:-4deg;--y:1px">g</i><i style="--k:3;--c:#45d483;--r:7deg;--y:-2px">r</i><i style="--k:4;--c:#ff5a4d;--r:-6deg;--y:0px">e</i><i style="--k:5;--c:#ffd440;--r:4deg;--y:-2px">t</i><i style="--k:6;--c:#4aa3ff;--r:-5deg;--y:1px">t</i><i style="--k:7;--c:#45d483;--r:9deg;--y:3px">o</i></h1>
+<header>
+<div id="title">Spiel 1</div>
+<button class="ic" id="undo" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M8 5 3.5 9.5 8 14M4 9.500h10a5.500 5.500 0 0 1 0 11h-3"/></svg></button>
+<button class="ic" id="add" aria-label="Mitspieler und Namen"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20c.6-4 3.300-6 7-6s6.400 2 7 6M19 7v6M16 10h6"/></svg></button>
+<button class="ic" id="board2" aria-label="Rangliste"><svg viewBox="0 0 24 24"><path d="M9 20V5h6v15M9 11H3v9h18v-6h-6"/></svg></button>
+<button class="main" id="end">Beenden</button>
+</header>
+
+<style>
+#board{flex:1;min-height:0;overflow-y:auto;display:grid;gap:4px;padding:0 4px}
+.tile{position:relative;container-type:size;background:var(--c);color:var(--dark);border-radius:14px;overflow:hidden}
+.tile>button{position:absolute;border-radius:0;background:none;padding:0}
+.half{top:0;bottom:0;width:50%;display:flex;align-items:center}
+.minus{left:0;background:rgb(27 20 32/.1)!important;justify-content:flex-start}
+.plus{right:0;justify-content:flex-end}
+.half{font-weight:800;font-size:19px;padding:0 9px!important}
+.half:active{background:rgb(27 20 32/.26)!important}
+.plus:active{background:rgb(255 255 255/.4)!important}
+.tile>.name{top:0;left:50%;transform:translateX(-50%);max-width:92%;height:44px;padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:17px;white-space:nowrap}
+.name span{overflow:hidden;text-overflow:ellipsis}
+.name svg{width:20px;height:20px;flex:none;fill:currentColor;stroke:none}
+.score,.wins,.delta{position:absolute;pointer-events:none;left:0;right:0;text-align:center}
+.score{inset:30px 0 14px;display:grid;place-items:center;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;font-size:clamp(26px,min(52cqh,calc((100cqw - 112px)/var(--n)/.66)),190px)}
+.tile>.back{right:4px;bottom:9px;width:44px;height:44px;min-height:0;display:grid;place-items:center;border-radius:99px;background:rgb(255 255 255/.45)}
+.tile>.back[hidden]{display:none}
+.bar{position:absolute;left:0;bottom:0;height:7px;background:var(--dark);transition:width .25s;pointer-events:none}
+.wins{bottom:11px;font-size:14px}
+.delta{top:38px;left:8px;right:auto;background:var(--dark);color:#fff;border-radius:99px;min-width:36px;padding:0 9px;font-weight:800;font-size:22px;line-height:36px;opacity:0;transition:opacity .25s}
+.delta.p{left:auto;right:8px}
+.delta.on{opacity:1}
+</style>
+<main id="board"></main>
+
+<style>
+footer{display:flex;align-items:center;gap:8px;padding:8px 16px 10px}
+footer>span{font-size:14px}
+#steps{flex:1;display:flex;gap:6px;max-width:560px}
+#steps button{flex:1;padding:0;font-weight:700}
+#steps [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<footer><span id="sl">Karten<br>pro Tipp</span><div id="steps" role="group" aria-labelledby="sl"></div><button id="rules">Regeln</button></footer>
+
+<style>
+dialog{border:0;border-radius:22px;background:var(--bg);color:var(--ink);width:min(420px,calc(100vw - 32px));max-height:88%;padding:20px;overflow-y:auto}
+dialog::backdrop{background:rgb(27 20 32/.6)}
+h2{font-size:24px;line-height:1.1;font-weight:800;margin:0 0 16px}
+label,.lab{display:block;font-size:14px;margin:0 0 6px}
+input{font:700 18px Rubik,system-ui,sans-serif;width:100%;height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;-webkit-user-select:text;user-select:text}
+.row{display:flex;gap:8px;margin-bottom:18px}.row>*{flex:1}
+.row .sq{flex:0 0 60px;height:48px;padding:0;display:grid;place-items:center}
+#psum{margin:0 0 18px;font-weight:700}
+#cols{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:20px}
+#cols button{background:var(--c);height:44px;padding:0}
+#cols [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.stackb{display:grid;gap:8px}
+#rank{display:grid;gap:6px;margin-bottom:16px}
+#rank button{display:flex;align-items:center;gap:10px;background:var(--c);color:var(--dark);font-weight:700;text-align:left;opacity:.45}
+#rank button[aria-pressed=true]{opacity:1}
+#rank span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rank svg{fill:currentColor;stroke:none;visibility:hidden}#rank [aria-pressed=true] svg{visibility:visible}
+#mode [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<dialog id="dp" aria-labelledby="dpt"><h2 id="dpt">Spieler</h2>
+<label for="pname">Name</label><div class="row"><input id="pname" maxlength="20" autocomplete="off"></div>
+<div class="row" style="margin-bottom:8px"><div><label for="ppts">Karten in der Mitte</label><input id="ppts" inputmode="numeric" maxlength="4" placeholder="0" autocomplete="off"></div><div><label for="prest">Im Ligretto-Stapel</label><input id="prest" inputmode="numeric" maxlength="4" placeholder="0" autocomplete="off"></div></div>
+<p id="psum" aria-live="polite"></p>
+<div class="lab">Farbe</div><div id="cols"></div>
+<div class="row" style="margin:0"><button id="pdel">Entfernen</button><button class="main" id="pok">Fertig</button></div>
+</dialog>
+<style>
+#list{display:grid;gap:8px;margin-bottom:8px}
+#list div{display:flex;gap:8px;background:var(--c);border-radius:14px;padding:6px}
+#list input{background:#fff;color:#1b1420;border-color:transparent;flex:1}
+#list button{background:none;color:var(--dark);width:44px;padding:0;display:grid;place-items:center}
+#lnew{width:100%;margin-bottom:20px}
+#known{margin-bottom:20px}#known[hidden]{display:none}
+#known header{padding:0;justify-content:space-between;font-size:14px}#tidy{background:none;padding:0;text-decoration:underline;font-size:14px}
+#chips{display:flex;flex-wrap:wrap;gap:8px}
+#chips button{font-weight:700;max-width:100%;display:flex;align-items:center;gap:8px;border:2px solid var(--line)}
+#chips span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#chips svg{width:18px;height:18px;flex:none}
+#table{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}
+#table li{display:flex;align-items:center;gap:12px;background:var(--c);color:var(--dark);border-radius:14px;padding:8px 14px;min-height:58px}
+#table b{font-size:26px;font-weight:800;width:1.3em}
+#table span{flex:1;font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#table div{text-align:right;font-size:14px;line-height:1.2}#table strong{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+#by [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<dialog id="dn" aria-labelledby="dnt"><h2 id="dnt" tabindex="-1" style="outline:none">Wer spielt mit?</h2>
+<div id="list"></div><button id="lnew">Neuer Spieler</button>
+<section id="known"><header><span>Schon mal dabei</span><button id="tidy" aria-pressed="false">Namen löschen</button></header><div id="chips"></div></section>
+<div class="stackb"><button class="main" data-close>Fertig</button></div></dialog>
+<dialog id="dr" aria-labelledby="drt"><h2 id="drt">Rangliste</h2>
+<div class="row" id="by"><button data-by="s">Dieses Spiel</button><button data-by="w">Siege</button></div>
+<ol id="table"></ol><div class="stackb"><button class="main" data-close>Schließen</button></div></dialog>
+<dialog id="ds" aria-labelledby="dst"><h2 id="dst">Regeln</h2>
+<label for="rp">Pluspunkte je Karte in der Mitte</label><div class="row"><input id="rp" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+<label for="rm">Minuspunkte je Karte im Ligretto-Stapel</label><div class="row"><input id="rm" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+<label for="rg">Ziel in Punkten</label><div class="row"><input id="rg" inputmode="numeric" maxlength="5" autocomplete="off"></div>
+<div class="row" style="margin:0"><button data-close>Abbrechen</button><button class="main" id="sok">Übernehmen</button></div>
+<p id="off" role="status" style="margin:16px 0 0;font-size:14px"></p>
+</dialog>
+<dialog id="de" aria-labelledby="det"><h2 id="det">Wer hat gewonnen?</h2>
+<div class="row" id="mode"><button data-low="0">Meiste Punkte</button><button data-low="1">Wenigste Punkte</button></div>
+<div id="rank"></div>
+<div class="stackb"><button class="main" id="ewin">Sieg eintragen, neues Spiel</button><button id="ezero">Nur Punkte auf null</button><button id="eall">Alles zurücksetzen, auch Siege</button><button data-close>Weiterspielen</button></div>
+</dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),KEY='punktezaehler-v1';
+const COL=['#ff7468','#62aeff','#ffd440','#55d38f','#b99bff','#ffa14a','#ff93d0','#45d5d2','#bfe552','#e5cba6','#c3ccd8','#e0a0ff'];
+const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.500 4L12 4l4.500 7L21 7l-2 12H5z"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>String(n).replace('-','−');
+const fresh=()=>({game:1,low:false,step:1,plus:1,minus:2,goal:99,next:5,p:[1,2,3,4].map(i=>({id:i,name:'Spieler '+i,c:COL[i-1],s:0,w:0}))});
+let S=fresh(),H=[],cur=null,win=new Set();
+const deltas={};
+// Namen aller, die schon einmal mitgespielt haben
+const NKEY='punktezaehler-namen',isDef=n=>/^Spieler \d+$/.test(n),same=(a,b)=>a.toLowerCase()===b.toLowerCase();
+let N=[],tidy=false;
+try{const o=JSON.parse(localStorage.getItem(NKEY));if(Array.isArray(o))N=o.filter(n=>typeof n==='string')}catch(e){}
+const saveN=()=>{try{localStorage.setItem(NKEY,JSON.stringify(N))}catch(e){}};
+function remember(){const a=S.p.map(p=>p.name).filter((n,i,l)=>!isDef(n)&&!N.some(k=>same(k,n))&&l.findIndex(m=>same(m,n))===i);
+  if(a.length){N=[...N,...a].sort((x,y)=>x.localeCompare(y,'de'));saveN()}}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,H}))}catch(e){}}
+// Jede Änderung merkt sich den Stand davor, damit alles rückgängig geht
+function change(f){H.push(JSON.stringify(S));if(H.length>80)H.shift();taps=[];f();save();draw()}
+const done=p=>S.goal>0&&p.s>=S.goal;
+const best=()=>{const v=S.p.map(p=>p.s);return v.every(x=>x===v[0])?null:(S.low?Math.min(...v):Math.max(...v))};
+
+function layout(){
+  const b=$('board'),n=S.p.length,W=b.clientWidth,Hh=b.clientHeight;if(!W||!n)return;
+  let c=1,top=-1;
+  for(let k=1;k<=Math.min(n,6);k++){const w=W/k,h=Hh/Math.ceil(n/k);if(k>1&&w<160)break;const q=Math.min(w,Math.max(h,120)*1.35)-(h<120?(120-h):0);if(q>top){top=q;c=k}}
+  b.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`;b.style.gridAutoRows='minmax(120px,1fr)';
+}
+function draw(){
+  remember();
+  $('title').textContent='Spiel '+S.game;$('undo').disabled=!H.length;$('end').classList.toggle('hit',S.p.some(done));
+  const b=$('board'),top=best(),ids=S.p.map(p=>p.id).join();
+  if(b.dataset.ids!==ids){b.dataset.ids=ids;
+    b.innerHTML=S.p.map(p=>`<section class="tile" data-id="${+p.id}"><button class="half minus"></button><button class="half plus"></button><button class="name"></button><button class="back" hidden><svg viewBox="0 0 24 24"><path d="M8 5 3.5 9.5 8 14M4 9.500h10a5.500 5.500 0 0 1 0 11h-3"/></svg></button><div class="score" aria-live="polite"></div><div class="wins"></div><div class="bar"></div><div class="delta m"></div><div class="delta p"></div></section>`).join('')}
+  S.p.forEach((p,i)=>{const t=b.children[i],q=s=>t.querySelector(s);
+    t.style.setProperty('--c',p.c);t.style.setProperty('--n',Math.max(2,String(p.s).length));
+    q('.score').textContent=fmt(p.s);
+    q('.name').innerHTML=(top!==null&&p.s===top?CROWN:'')+`<span>${esc(p.name)}</span>`;
+    q('.name').setAttribute('aria-label',p.name+' bearbeiten');
+    q('.wins').textContent=[done(p)?'Ziel erreicht':'',p.w?p.w+(p.w===1?' Sieg':' Siege'):''].filter(Boolean).join(', ');
+    q('.back').hidden=!p.t?.length;q('.back').setAttribute('aria-label',p.name+': letzten Tipp zurücknehmen');
+    q('.bar').style.width=Math.max(0,Math.min(100,p.s/S.goal*100))+'%';
+    q('.minus').textContent='−'+S.step*S.minus;q('.plus').textContent='+'+S.step*S.plus;
+    q('.minus').setAttribute('aria-label',`${p.name}: ${S.step*S.minus} Punkte abziehen`);
+    q('.plus').setAttribute('aria-label',`${p.name}: ${S.step*S.plus} Punkte dazu`)});
+  $('steps').innerHTML=[1,5,10].map(v=>`<button data-v="${+v}" aria-pressed="${v===S.step}">${+v}</button>`).join('');
+  layout();
+}
+// Zählt die getippten Karten je Seite, nicht die Punkte
+let taps=[];
+const badge=(id,side)=>document.querySelector(`.tile[data-id="${id}"] .delta.${side}`);
+function count(id,side,k){const key=id+side,x=deltas[key]||(deltas[key]={v:0}),el=badge(id,side);
+  x.v+=k;if(el&&x.v>0)el.textContent=x.v;el?.classList.toggle('on',x.v>0);
+  clearTimeout(x.t);x.t=setTimeout(()=>{delete deltas[key];badge(id,side)?.classList.remove('on')},6000)}
+// Punkte buchen und je Spieler merken, damit man sie einzeln zurücknehmen kann
+const book=(id,d,side,k)=>change(()=>{const p=S.p.find(p=>p.id===id);p.s+=d;p.t=[...(p.t||[]),[d,side,k]].slice(-30)});
+function back(id){const x=S.p.find(p=>p.id===id).t?.at(-1);if(!x)return;
+  change(()=>{const p=S.p.find(p=>p.id===id);p.s-=x[0];p.t=p.t.slice(0,-1)});
+  if(x[1]&&deltas[id+x[1]])count(id,x[1],-x[2])}
+function tap(id,side){const k=S.step,l=taps;
+  book(id,side==='p'?k*S.plus:-k*S.minus,side,k);taps=[...l,{id,side,k}].slice(-80);count(id,side,k)}
+const clearDeltas=()=>{taps=[];for(const k in deltas){clearTimeout(deltas[k].t);delete deltas[k]}document.querySelectorAll('.delta').forEach(e=>e.classList.remove('on'))};
+const num=e=>{const v=parseInt(e.value.replace(/[−–]/g,'-').replace(/[^\d-]/g,''),10);return Number.isFinite(v)?v:0};
+
+$('board').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=+b.closest('.tile').dataset.id;
+  if(b.classList.contains('name'))return openP(id);if(b.classList.contains('back'))return back(id);tap(id,b.classList.contains('plus')?'p':'m')};
+$('steps').onclick=e=>{const v=e.target.dataset.v;if(v){S.step=+v;save();draw()}};
+$('rules').onclick=()=>{$('rp').value=S.plus;$('rm').value=S.minus;$('rg').value=S.goal;$('ds').showModal()};
+$('sok').onclick=()=>{S.plus=Math.abs(num($('rp')))||1;S.minus=Math.abs(num($('rm')))||1;S.goal=Math.abs(num($('rg')))||99;save();draw();$('ds').close()};
+$('undo').onclick=()=>{if(!H.length)return;const{step,plus,minus,goal,low}=S;S={...JSON.parse(H.pop()),step,plus,minus,goal,low};const x=taps.pop();if(!x)clearDeltas();else if(deltas[x.id+x.side])count(x.id,x.side,-x.k);save();draw()};
+function addP(name){const id=S.next;change(()=>{const c=COL.find(c=>!S.p.some(p=>p.c===c))||COL[S.p.length%COL.length];
+  S.p.push({id,name:name||'Spieler '+(S.p.length+1),c,s:0,w:0});S.next++})}
+// Namen aller Mitspieler auf einmal
+function chips(){const l=N.filter(n=>!S.p.some(p=>same(p.name,n)));if(!l.length)tidy=false;
+  $('known').hidden=!l.length;$('tidy').textContent=tidy?'Fertig mit Löschen':'Namen löschen';$('tidy').setAttribute('aria-pressed',tidy);
+  $('chips').innerHTML=l.map(n=>`<button data-n="${esc(n)}" aria-label="${esc(n)} ${tidy?'aus der Liste löschen':'mitspielen lassen'}"><span>${esc(n)}</span><svg viewBox="0 0 24 24"><path d="${tidy?'M6 6l12 12M18 6 6 18':'M5 12h14M12 5v14'}"/></svg></button>`).join('')}
+$('tidy').onclick=()=>{tidy=!tidy;chips()};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;
+  if(tidy){N=N.filter(k=>k!==n);saveN();return chips()}
+  keepNames();const f=S.p.find(p=>isDef(p.name)&&!p.s&&!p.w); // erst freie Plätze füllen, dann neue Kachel
+  if(f)change(()=>{S.p.find(p=>p.id===f.id).name=n});else addP(n);names()};
+function names(){chips();$('list').innerHTML=S.p.map((p,i)=>`<div style="--c:${esc(p.c)}"><input id="n${+p.id}" data-id="${+p.id}" maxlength="20" autocomplete="off" enterkeyhint="next" aria-label="Name Spieler ${i+1}" value="${esc(p.name)}"><button data-del="${+p.id}" aria-label="${esc(p.name)} entfernen"${S.p.length<2?' disabled':''}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('')}
+function keepNames(){const ch=[...$('list').querySelectorAll('input')].map(e=>[+e.dataset.id,e.value.trim()]).filter(([id,v])=>v&&S.p.some(p=>p.id===id&&p.name!==v));
+  if(ch.length)change(()=>ch.forEach(([id,v])=>{S.p.find(p=>p.id===id).name=v}));chips()}
+const openN=()=>{tidy=false;names();$('dn').showModal();$('dnt').focus()};
+$('add').onclick=openN;$('dn').onclose=keepNames;
+$('list').addEventListener('focusin',e=>{if(e.target.matches('input'))e.target.select()});
+$('list').addEventListener('change',keepNames);
+$('list').onkeydown=e=>{if(e.key!=='Enter')return;const a=[...$('list').querySelectorAll('input')],n=a[a.indexOf(e.target)+1];n?n.focus():$('dn').close()};
+$('list').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=+b.dataset.del;keepNames();change(()=>{S.p=S.p.filter(p=>p.id!==id)});names()};
+$('lnew').onclick=()=>{keepNames();addP();names();$('list').lastElementChild.querySelector('input').focus()};
+// Rangliste, bei Gleichstand gleicher Platz
+let by='s';
+function table(){document.querySelectorAll('#by button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.by===by));
+  const o=(a,b)=>by==='s'&&S.low?a.s-b.s:b[by]-a[by],l=[...S.p].sort(o);
+  $('table').innerHTML=l.map(p=>{const w=p.w+(p.w===1?' Sieg':' Siege'),t=fmt(p.s)+(Math.abs(p.s)===1?' Punkt':' Punkte');
+    return `<li style="--c:${esc(p.c)}"><b>${l.findIndex(x=>x[by]===p[by])+1}.</b><span>${esc(p.name)}</span><div><strong>${by==='s'?fmt(p.s):+p.w}</strong>${esc(by==='s'?w:t)}</div></li>`}).join('')}
+$('board2').onclick=()=>{table();$('dr').showModal()};
+$('by').onclick=e=>{if(e.target.dataset.by){by=e.target.dataset.by;table()}};
+
+const roundPts=()=>Math.abs(num($('ppts')))*S.plus-Math.abs(num($('prest')))*S.minus;
+const sum=()=>{const d=roundPts();$('psum').textContent='Diese Runde: '+(d>0?'+':'')+fmt(d)+' Punkte'};
+$('ppts').oninput=$('prest').oninput=sum;
+function openP(id){cur=id;const p=S.p.find(p=>p.id===id);$('dpt').textContent=p.name;$('pname').value=p.name;$('ppts').value=$('prest').value='';sum();$('pdel').disabled=S.p.length<2;cols();$('dp').showModal();$('dpt').tabIndex=-1;$('dpt').style.outline='none';$('dpt').focus()}
+function cols(){const p=S.p.find(p=>p.id===cur);$('cols').innerHTML=COL.map((c,i)=>`<button style="--c:${c}" data-c="${c}" aria-label="Farbe ${i+1}" aria-pressed="${c===p.c}"></button>`).join('')}
+function keepName(){const p=S.p.find(p=>p.id===cur),v=$('pname').value.trim();if(p&&v&&v!==p.name)change(()=>{S.p.find(p=>p.id===cur).name=v})}
+$('dp').onclose=()=>{keepName();cur=null};
+$('pok').onclick=()=>{const d=roundPts(),id=cur;$('dp').close();if(d)book(id,d,'',0)};
+$('pname').onkeydown=e=>{if(e.key==='Enter')$('pok').click()};$('ppts').onkeydown=$('prest').onkeydown=e=>{if(e.key==='Enter')$('pok').click()};
+$('cols').onclick=e=>{const c=e.target.dataset.c;if(c){change(()=>{S.p.find(p=>p.id===cur).c=c});cols()}};
+$('pdel').onclick=()=>{const id=cur;cur=null;$('dp').close();change(()=>{S.p=S.p.filter(p=>p.id!==id)})};
+
+function rank(){
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.low==='1')===S.low));
+  $('rank').innerHTML=[...S.p].sort((a,b)=>S.low?a.s-b.s:b.s-a.s).map(p=>`<button data-id="${+p.id}" style="--c:${esc(p.c)}" aria-pressed="${win.has(p.id)}">${CROWN}<span>${esc(p.name)}</span>${fmt(+p.s)}</button>`).join('');
+  $('ewin').disabled=!win.size}
+function pick(){const t=best();win=new Set(t===null?[]:S.p.filter(p=>p.s===t).map(p=>p.id))}
+$('end').onclick=()=>{pick();rank();$('de').showModal()};
+$('mode').onclick=e=>{const v=e.target.dataset.low;if(v){S.low=v==='1';save();pick();rank();draw()}};
+$('rank').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=+b.dataset.id;win.has(id)?win.delete(id):win.add(id);rank()};
+const hop=()=>{const l=$('logo');l.classList.remove('go');void l.offsetWidth;l.classList.add('go')};
+$('logo').onclick=hop;
+const finish=f=>{clearDeltas();change(()=>{f();S.p.forEach(p=>{p.s=0;p.t=[]})});$('de').close()};
+$('ewin').onclick=()=>{finish(()=>{S.p.forEach(p=>{if(win.has(p.id))p.w++});S.game++});hop()};
+$('ezero').onclick=()=>finish(()=>{});
+$('eall').onclick=()=>finish(()=>{S.p.forEach(p=>p.w=0);S.game=1});
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+const ro=new ResizeObserver(layout);ro.observe($('board'));
+let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(o&&o.S&&Array.isArray(o.S.p)&&o.S.p.length){S={...fresh(),...o.S};H=o.H||[]}
+draw();if(!o)openN();
+// Offline-Betrieb: sw.js legt alle Dateien auf dem Gerät ab
+const off=t=>{$('off').textContent=t};
+if('serviceWorker'in navigator){
+  off('Wird für den Offline-Betrieb gespeichert …');
+  navigator.serviceWorker.register('sw.js').catch(()=>{if(!navigator.serviceWorker.controller)off('Offline-Speicherung hat nicht geklappt. Bitte mit Internet neu öffnen.')});
+  navigator.serviceWorker.ready.then(()=>off('✓ Gespeichert, läuft auch ohne Internet.'));
+  navigator.storage?.persist?.().catch(()=>{});
+}else off('Dieser Browser kann die App nicht offline speichern.');
+}
+</script>
+</body></html>
