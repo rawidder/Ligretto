@@ -46,7 +46,7 @@ header .ic{width:44px;padding:0;display:grid;place-items:center}
 <h1 id="logo" aria-label="Ligretto"><i style="--k:0;--c:#ff5a4d;--r:-9deg;--y:3px">L</i><i style="--k:1;--c:#ffd440;--r:5deg;--y:-1px">i</i><i style="--k:2;--c:#4aa3ff;--r:-4deg;--y:1px">g</i><i style="--k:3;--c:#45d483;--r:7deg;--y:-2px">r</i><i style="--k:4;--c:#ff5a4d;--r:-6deg;--y:0px">e</i><i style="--k:5;--c:#ffd440;--r:4deg;--y:-2px">t</i><i style="--k:6;--c:#4aa3ff;--r:-5deg;--y:1px">t</i><i style="--k:7;--c:#45d483;--r:9deg;--y:3px">o</i></h1>
 <header>
 <!-- Versionsnummer bei jeder Änderung hier und in sw.js (VERSION) gleich erhöhen -->
-<div id="title"><span id="game">Spiel 1</span><small id="ver">Version 2</small></div>
+<div id="title"><span id="game">Spiel 1</span><small id="ver">Version 3</small></div>
 <button class="ic" id="undo" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M8 5 3.5 9.5 8 14M4 9.500h10a5.500 5.500 0 0 1 0 11h-3"/></svg></button>
 <button class="ic" id="add" aria-label="Mitspieler und Namen"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20c.6-4 3.300-6 7-6s6.400 2 7 6M19 7v6M16 10h6"/></svg></button>
 <button class="ic" id="board2" aria-label="Rangliste"><svg viewBox="0 0 24 24"><path d="M9 20V5h6v15M9 11H3v9h18v-6h-6"/></svg></button>
@@ -78,6 +78,35 @@ header .ic{width:44px;padding:0;display:grid;place-items:center}
 .tile:has(.delta.m.on) .minus,.tile:has(.delta.p.on) .plus{color:transparent}
 </style>
 <main id="board"></main>
+
+<style>
+#start{display:none;flex:1;min-height:0;overflow-y:auto;padding:20px 16px}
+#start>div{max-width:520px;margin:0 auto}
+.setup #start{display:block}
+.setup>header,.setup>#board,.setup>footer{display:none}
+#start h2{font-size:28px}
+#start .lab{font-size:18px;font-weight:700}
+#num{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+#num button{width:52px;height:52px;padding:0;font-size:28px;font-weight:800;flex:none}
+#num input{flex:1;height:44px;padding:0;border:0;background:none;accent-color:var(--ink)}
+#sknown{margin-bottom:22px}#sknown[hidden]{display:none}
+#sknown .top{display:flex;align-items:center;justify-content:space-between}#sknown .lab{margin:0}
+#stidy{background:none;padding:0;text-decoration:underline;font-size:14px}
+#schips [aria-pressed=true]{background:#1d7a46;border-color:#1d7a46;color:#fff}
+#slots{display:grid;gap:8px;margin-bottom:22px}
+#slots label{display:flex;align-items:center;gap:10px;margin:0;background:var(--c);color:var(--dark);border-radius:14px;padding:6px}
+#slots b{width:32px;text-align:center;font-size:20px;font-weight:800;flex:none}
+#slots input{font-size:21px;background:#fff;color:#1b1420;border-color:transparent;flex:1}
+#go{min-height:60px;font-size:22px}
+</style>
+<section id="start" aria-labelledby="sth"><div>
+<h2 id="sth">Neues Spiel</h2>
+<label class="lab" for="cnt">Anzahl Spieler: <span id="cntv"></span></label>
+<div id="num"><button id="less" aria-label="Ein Spieler weniger">−</button><input id="cnt" type="range" min="2" max="12"><button id="more" aria-label="Ein Spieler mehr">+</button></div>
+<section id="sknown"><div class="top"><div class="lab">Schon mal dabei</div><button id="stidy"></button></div><div id="schips" class="chips"></div></section>
+<div id="slots"></div>
+<div class="stackb"><button class="main" id="go">Spiel starten</button><button id="sboard">Siege ansehen</button><button id="resume">Doch weiterspielen</button></div>
+</div></section>
 
 <style>
 footer{display:flex;align-items:center;gap:8px;padding:8px 16px 10px}
@@ -151,7 +180,7 @@ input{font:700 18px Rubik,system-ui,sans-serif;width:100%;height:48px;border:2px
 <dialog id="de" aria-labelledby="det"><h2 id="det">Wer hat gewonnen?</h2>
 <div class="row" id="mode"><button data-low="0">Meiste Punkte</button><button data-low="1">Wenigste Punkte</button></div>
 <div id="rank"></div>
-<div class="stackb"><button class="main" id="ewin">Sieg eintragen, neues Spiel</button><button id="ezero">Nur Punkte auf null</button><button id="eall">Alles zurücksetzen, auch Siege</button><button data-close>Weiterspielen</button></div>
+<div class="stackb"><button class="main" id="ewin">Sieg eintragen, Spiel beenden</button><button id="ezero">Ohne Sieg beenden</button><button id="eall">Alles zurücksetzen, auch Siege</button><button data-close>Weiterspielen</button></div>
 </dialog>
 
 <script>
@@ -161,7 +190,7 @@ const COL=['#ff7468','#62aeff','#ffd440','#55d38f','#b99bff','#ffa14a','#ff93d0'
 const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.500 4L12 4l4.500 7L21 7l-2 12H5z"/></svg>';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=n=>String(n).replace('-','−');
-const fresh=()=>({game:1,low:false,step:1,plus:1,minus:2,goal:99,next:5,p:[1,2,3,4].map(i=>({id:i,name:'Spieler '+i,c:COL[i-1],s:0,w:0}))});
+const fresh=()=>({game:1,low:false,step:1,plus:1,minus:2,goal:99,next:5,arch:{},p:[1,2,3,4].map(i=>({id:i,name:'Spieler '+i,c:COL[i-1],s:0,w:0}))});
 let S=fresh(),H=[],cur=null,win=new Set();
 const deltas={};
 // Namen aller, die schon einmal mitgespielt haben
@@ -186,6 +215,7 @@ function layout(){
 }
 function draw(){
   remember();
+  document.body.classList.toggle('setup',!!S.setup);if(S.setup)setup();
   $('game').textContent='Spiel '+S.game;$('undo').disabled=!H.length;$('end').classList.toggle('hit',S.p.some(done));
   const b=$('board'),top=best(),ids=S.p.map(p=>p.id).join();
   if(b.dataset.ids!==ids){b.dataset.ids=ids;
@@ -225,28 +255,34 @@ $('board').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=
 $('steps').onclick=e=>{const v=e.target.dataset.v;if(v){S.step=+v;save();draw()}};
 $('rules').onclick=()=>{$('rp').value=S.plus;$('rm').value=S.minus;$('rg').value=S.goal;$('ds').showModal()};
 $('sok').onclick=()=>{S.plus=Math.abs(num($('rp')))||1;S.minus=Math.abs(num($('rm')))||1;S.goal=Math.abs(num($('rg')))||99;save();draw();$('ds').close()};
-$('undo').onclick=()=>{if(!H.length)return;const{step,plus,minus,goal,low}=S;S={...JSON.parse(H.pop()),step,plus,minus,goal,low};const x=taps.pop();if(!x)clearDeltas();else if(deltas[x.id+x.side])count(x.id,x.side,-x.k);save();draw()};
+$('undo').onclick=()=>{if(!H.length)return;const{step,plus,minus,goal,low}=S;S={arch:S.arch,...JSON.parse(H.pop()),step,plus,minus,goal,low};const x=taps.pop();if(!x)clearDeltas();else if(deltas[x.id+x.side])count(x.id,x.side,-x.k);save();draw()};
+// Siege und Farbe bleiben je Name gespeichert, auch wenn jemand ein Spiel aussetzt
+const akey=n=>'n:'+n.toLowerCase();
+const leave=p=>{S.arch[akey(p.name)]={w:p.w,c:p.c}};
+const setName=(p,n)=>{p.name=n;if(!p.w)p.w=S.arch[akey(n)]?.w||0};
 function addP(name){const id=S.next;change(()=>{const c=COL.find(c=>!S.p.some(p=>p.c===c))||COL[S.p.length%COL.length];
-  S.p.push({id,name:name||'Spieler '+(S.p.length+1),c,s:0,w:0});S.next++})}
+  const p={id,name:'Spieler '+(S.p.length+1),c,s:0,w:0};if(name)setName(p,name);S.p.push(p);S.next++})}
 // Namen aller Mitspieler auf einmal
 const absent=()=>N.filter(n=>!S.p.some(p=>same(p.name,n)));
 function chips(){const l=absent();if(!l.length)tidy=false;
   $('known').hidden=!l.length;$('tidy').textContent=tidy?'Fertig mit Löschen':'Namen löschen';$('tidy').setAttribute('aria-pressed',tidy);
   $('chips').innerHTML=l.map(n=>`<button data-n="${esc(n)}" aria-label="${esc(n)} ${tidy?'aus der Liste löschen':'mitspielen lassen'}"><span>${esc(n)}</span><svg viewBox="0 0 24 24"><path d="${tidy?'M6 6l12 12M18 6 6 18':'M5 12h14M12 5v14'}"/></svg></button>`).join('')}
+const forget=n=>{N=N.filter(k=>k!==n);saveN();delete S.arch[akey(n)];save()};
 $('tidy').onclick=()=>{tidy=!tidy;chips()};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;
-  if(tidy){N=N.filter(k=>k!==n);saveN();return chips()}
+  if(tidy){forget(n);return chips()}
   keepNames();const f=S.p.find(p=>isDef(p.name)&&!p.s&&!p.w); // erst freie Plätze füllen, dann neue Kachel
-  if(f)change(()=>{S.p.find(p=>p.id===f.id).name=n});else addP(n);names()};
+  if(f)change(()=>setName(S.p.find(p=>p.id===f.id),n));else addP(n);names()};
 function names(){chips();$('list').innerHTML=S.p.map((p,i)=>`<div style="--c:${esc(p.c)}"><input id="n${+p.id}" data-id="${+p.id}" maxlength="20" autocomplete="off" enterkeyhint="next" aria-label="Name Spieler ${i+1}" value="${esc(p.name)}"><button data-del="${+p.id}" aria-label="${esc(p.name)} entfernen"${S.p.length<2?' disabled':''}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('')}
 function keepNames(){const ch=[...$('list').querySelectorAll('input')].map(e=>[+e.dataset.id,e.value.trim()]).filter(([id,v])=>v&&S.p.some(p=>p.id===id&&p.name!==v));
-  if(ch.length)change(()=>ch.forEach(([id,v])=>{S.p.find(p=>p.id===id).name=v}));chips()}
+  if(ch.length)change(()=>ch.forEach(([id,v])=>{setName(S.p.find(p=>p.id===id),v)}));chips()}
+const drop=id=>change(()=>{leave(S.p.find(p=>p.id===id));S.p=S.p.filter(p=>p.id!==id)});
 const openN=()=>{tidy=false;names();$('dn').showModal();$('dnt').focus()};
 $('add').onclick=openN;$('dn').onclose=keepNames;
 $('list').addEventListener('focusin',e=>{if(e.target.matches('input'))e.target.select()});
 $('list').addEventListener('change',keepNames);
 $('list').onkeydown=e=>{if(e.key!=='Enter')return;const a=[...$('list').querySelectorAll('input')],n=a[a.indexOf(e.target)+1];n?n.focus():$('dn').close()};
-$('list').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=+b.dataset.del;keepNames();change(()=>{S.p=S.p.filter(p=>p.id!==id)});names()};
+$('list').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=+b.dataset.del;keepNames();drop(id);names()};
 $('lnew').onclick=()=>{keepNames();addP();names();$('list').lastElementChild.querySelector('input').focus()};
 // Rangliste, bei Gleichstand gleicher Platz
 let by='s';
@@ -264,13 +300,13 @@ function openP(id){cur=id;const p=S.p.find(p=>p.id===id);$('dpt').textContent=p.
   const l=absent();$('pknown').hidden=!l.length;$('pchips').innerHTML=l.map(n=>`<button data-n="${esc(n)}"><span>${esc(n)}</span></button>`).join('');
   $('pdel').disabled=S.p.length<2;cols();$('dp').showModal();$('dpt').tabIndex=-1;$('dpt').style.outline='none';$('dpt').focus()}
 function cols(){const p=S.p.find(p=>p.id===cur);$('cols').innerHTML=COL.map((c,i)=>`<button style="--c:${c}" data-c="${c}" aria-label="Farbe ${i+1}" aria-pressed="${c===p.c}"></button>`).join('')}
-function keepName(){const p=S.p.find(p=>p.id===cur),v=$('pname').value.trim();if(p&&v&&v!==p.name)change(()=>{S.p.find(p=>p.id===cur).name=v})}
+function keepName(){const p=S.p.find(p=>p.id===cur),v=$('pname').value.trim();if(p&&v&&v!==p.name)change(()=>setName(S.p.find(p=>p.id===cur),v))}
 $('dp').onclose=()=>{keepName();cur=null};
 $('pok').onclick=()=>{const d=roundPts(),id=cur;$('dp').close();if(d)book(id,d,'',0)};
 $('pchips').onclick=e=>{const b=e.target.closest('button');if(b){$('pname').value=b.dataset.n;$('pok').click()}};
 $('pname').onkeydown=e=>{if(e.key==='Enter')$('pok').click()};$('ppts').onkeydown=$('prest').onkeydown=e=>{if(e.key==='Enter')$('pok').click()};
 $('cols').onclick=e=>{const c=e.target.dataset.c;if(c){change(()=>{S.p.find(p=>p.id===cur).c=c});cols()}};
-$('pdel').onclick=()=>{const id=cur;cur=null;$('dp').close();change(()=>{S.p=S.p.filter(p=>p.id!==id)})};
+$('pdel').onclick=()=>{const id=cur;cur=null;$('dp').close();drop(id)};
 
 function rank(){
   document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.low==='1')===S.low));
@@ -282,16 +318,48 @@ $('mode').onclick=e=>{const v=e.target.dataset.low;if(v){S.low=v==='1';save();pi
 $('rank').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=+b.dataset.id;win.has(id)?win.delete(id):win.add(id);rank()};
 const hop=()=>{const l=$('logo');l.classList.remove('go');void l.offsetWidth;l.classList.add('go')};
 $('logo').onclick=hop;
-const finish=f=>{clearDeltas();change(()=>{f();S.p.forEach(p=>{p.s=0;p.t=[]})});$('de').close()};
+const finish=f=>{clearDeltas();change(()=>{f();S.p.forEach(p=>{p.s=0;p.t=[]});S.setup=true;S.draft=blank(S.p.length)});$('de').close();$('start').scrollTop=0};
 $('ewin').onclick=()=>{finish(()=>{S.p.forEach(p=>{if(win.has(p.id))p.w++});S.game++});hop()};
 $('ezero').onclick=()=>finish(()=>{});
-$('eall').onclick=()=>finish(()=>{S.p.forEach(p=>p.w=0);S.game=1});
+$('eall').onclick=()=>finish(()=>{S.p.forEach(p=>p.w=0);S.arch={};S.game=1});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+// Startseite vor jedem neuen Spiel: Spielerzahl wählen, Namen eintragen oder antippen
+const MAX=12,blank=n=>Array(Math.max(2,Math.min(MAX,n))).fill('');
+let stidy=false;
+// Wer schon eine Farbe hat, behält sie, die anderen bekommen eine freie
+function lineup(){const used=new Set(),l=S.draft.map((n,i)=>{const name=n.trim()||'Spieler '+(i+1),k=akey(name),
+    o=used.has(k)?null:S.p.find(p=>akey(p.name)===k)||S.arch[k];used.add(k);return{name,w:o?.w||0,c:n.trim()&&o?.c}});
+  const taken=new Set();l.forEach(p=>{if(taken.has(p.c))p.c='';else if(p.c)taken.add(p.c)});
+  l.forEach(p=>{if(!p.c){p.c=COL.find(c=>!taken.has(c));taken.add(p.c)}});return l}
+const has=n=>S.draft.findIndex(d=>same(d.trim(),n));
+function setupTop(){const k=S.draft.length;$('cnt').value=k;$('cntv').textContent=k;$('less').disabled=k<=2;$('more').disabled=k>=MAX;
+  if(!N.length)stidy=false;$('sknown').hidden=!N.length;$('stidy').textContent=stidy?'Fertig mit Löschen':'Namen löschen';
+  $('schips').innerHTML=N.map(n=>{const on=!stidy&&has(n)>=0;return `<button data-n="${esc(n)}" aria-pressed="${on}"${stidy?` aria-label="${esc(n)} aus der Liste löschen"`:''}><span>${on?'✓ ':''}${esc(n)}</span>${stidy?'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>':''}</button>`}).join('');
+  lineup().forEach((p,i)=>$('slots').children[i]?.style.setProperty('--c',p.c))}
+function setup(){if(!Array.isArray(S.draft))S.draft=blank(S.p.length);
+  $('slots').innerHTML=S.draft.map((n,i)=>`<label><b>${i+1}</b><input data-i="${i}" maxlength="20" autocomplete="off" enterkeyhint="next" placeholder="Spieler ${i+1}" aria-label="Name Spieler ${i+1}" value="${esc(n)}"></label>`).join('');
+  $('sboard').hidden=!S.p.some(p=>p.w);$('resume').hidden=!H.length;setupTop()}
+function resize(k){k=Math.max(2,Math.min(MAX,k));const d=S.draft;while(d.length<k)d.push('');
+  while(d.length>k){const e=d.findLastIndex(n=>!n.trim());d.splice(e<0?d.length-1:e,1)}save();setup()}
+$('less').onclick=()=>resize(S.draft.length-1);$('more').onclick=()=>resize(S.draft.length+1);$('cnt').oninput=e=>resize(+e.target.value);
+$('stidy').onclick=()=>{stidy=!stidy;setupTop()};
+$('schips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n,at=has(n);
+  if(stidy){forget(n);return setupTop()}
+  if(at>=0)S.draft[at]='';else{const f=S.draft.findIndex(d=>!d.trim());if(f>=0)S.draft[f]=n;else if(S.draft.length<MAX)S.draft.push(n)}
+  save();setup()};
+$('slots').oninput=e=>{S.draft[+e.target.dataset.i]=e.target.value;save();setupTop()};
+$('slots').onkeydown=e=>{if(e.key!=='Enter')return;const n=$('slots').querySelector(`[data-i="${+e.target.dataset.i+1}"]`);n?n.focus():e.target.blur()};
+$('go').onclick=()=>{stidy=false;clearDeltas();change(()=>{const l=lineup();S.p.forEach(leave);S.p=l.map(p=>({id:S.next++,...p,s:0}));S.setup=false;delete S.draft});hop()};
+$('resume').onclick=()=>$('undo').onclick();
+$('sboard').onclick=()=>{by='w';$('board2').onclick()};
 
 const ro=new ResizeObserver(layout);ro.observe($('board'));
 let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(o&&o.S&&Array.isArray(o.S.p)&&o.S.p.length){S={...fresh(),...o.S};H=o.H||[]}
-draw();if(!o)openN();
+// Beim ersten Start und nach einem mit Version 2 beendeten Spiel zuerst die Startseite zeigen
+if(S.setup===undefined&&S.p.every(p=>!p.s&&!p.t?.length))S.setup=true;
+draw();
 // Offline-Betrieb: sw.js legt alle Dateien auf dem Gerät ab
 const off=t=>{$('off').textContent=t};
 if('serviceWorker'in navigator){
