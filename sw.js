@@ -1,5 +1,5 @@
 // Bei jeder Änderung an der App VERSION erhöhen (gleiche Nummer wie #ver in index.html), sonst behalten die Handys den alten Stand.
-const VERSION = "3";
+const VERSION = "4";
 const FILES = ["index.html", "manifest.json", "rubik-latin.woff2", "rubik-latin-ext.woff2",
   "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 
