@@ -31,6 +31,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 header{display:flex;align-items:center;gap:6px;padding:8px 12px}
 #end{padding:0 11px}
 #title{font-size:20px;line-height:1.1;font-weight:800;flex:1}
+#ver{display:block;font-size:12px;font-weight:500;margin-top:2px;white-space:nowrap}
 #end.hit{background:#d8203a;color:#fff}
 header .ic{width:44px;padding:0;display:grid;place-items:center}
 </style>
@@ -44,7 +45,8 @@ header .ic{width:44px;padding:0;display:grid;place-items:center}
 </style>
 <h1 id="logo" aria-label="Ligretto"><i style="--k:0;--c:#ff5a4d;--r:-9deg;--y:3px">L</i><i style="--k:1;--c:#ffd440;--r:5deg;--y:-1px">i</i><i style="--k:2;--c:#4aa3ff;--r:-4deg;--y:1px">g</i><i style="--k:3;--c:#45d483;--r:7deg;--y:-2px">r</i><i style="--k:4;--c:#ff5a4d;--r:-6deg;--y:0px">e</i><i style="--k:5;--c:#ffd440;--r:4deg;--y:-2px">t</i><i style="--k:6;--c:#4aa3ff;--r:-5deg;--y:1px">t</i><i style="--k:7;--c:#45d483;--r:9deg;--y:3px">o</i></h1>
 <header>
-<div id="title">Spiel 1</div>
+<!-- Versionsnummer bei jeder Änderung hier und in sw.js (VERSION) gleich erhöhen -->
+<div id="title"><span id="game">Spiel 1</span><small id="ver">Version 2</small></div>
 <button class="ic" id="undo" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M8 5 3.5 9.5 8 14M4 9.500h10a5.500 5.500 0 0 1 0 11h-3"/></svg></button>
 <button class="ic" id="add" aria-label="Mitspieler und Namen"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20c.6-4 3.300-6 7-6s6.400 2 7 6M19 7v6M16 10h6"/></svg></button>
 <button class="ic" id="board2" aria-label="Rangliste"><svg viewBox="0 0 24 24"><path d="M9 20V5h6v15M9 11H3v9h18v-6h-6"/></svg></button>
@@ -53,7 +55,7 @@ header .ic{width:44px;padding:0;display:grid;place-items:center}
 
 <style>
 #board{flex:1;min-height:0;overflow-y:auto;display:grid;gap:4px;padding:0 4px}
-.tile{position:relative;container-type:size;background:var(--c);color:var(--dark);border-radius:14px;overflow:hidden}
+.tile{--nf:clamp(17px,min(20cqh,calc((92cqw - 50px)/var(--l)/.6)),40px);position:relative;container-type:size;background:var(--c);color:var(--dark);border-radius:14px;overflow:hidden}
 .tile>button{position:absolute;border-radius:0;background:none;padding:0}
 .half{top:0;bottom:0;width:50%;display:flex;align-items:center}
 .minus{left:0;background:rgb(27 20 32/.1)!important;justify-content:flex-start}
@@ -61,18 +63,19 @@ header .ic{width:44px;padding:0;display:grid;place-items:center}
 .half{font-weight:800;font-size:19px;padding:0 9px!important}
 .half:active{background:rgb(27 20 32/.26)!important}
 .plus:active{background:rgb(255 255 255/.4)!important}
-.tile>.name{top:0;left:50%;transform:translateX(-50%);max-width:92%;height:44px;padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:17px;white-space:nowrap}
+.tile>.name{top:0;left:50%;transform:translateX(-50%);max-width:92%;height:max(44px,calc(var(--nf)*1.5));padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:var(--nf);line-height:1.2;white-space:nowrap}
 .name span{overflow:hidden;text-overflow:ellipsis}
-.name svg{width:20px;height:20px;flex:none;fill:currentColor;stroke:none}
+.name svg{width:max(20px,.8em);height:max(20px,.8em);flex:none;fill:currentColor;stroke:none}
 .score,.wins,.delta{position:absolute;pointer-events:none;left:0;right:0;text-align:center}
-.score{inset:30px 0 14px;display:grid;place-items:center;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;font-size:clamp(26px,min(52cqh,calc((100cqw - 112px)/var(--n)/.66)),190px)}
+.score{inset:calc(var(--nf)*1.1 + 6px) 0 14px;display:grid;place-items:center;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;font-size:clamp(26px,min(52cqh,calc((100cqw - 112px)/var(--n)/.66)),190px)}
 .tile>.back{right:4px;bottom:9px;width:44px;height:44px;min-height:0;display:grid;place-items:center;border-radius:99px;background:rgb(255 255 255/.45)}
 .tile>.back[hidden]{display:none}
 .bar{position:absolute;left:0;bottom:0;height:7px;background:var(--dark);transition:width .25s;pointer-events:none}
 .wins{bottom:11px;font-size:14px}
-.delta{top:38px;left:8px;right:auto;background:var(--dark);color:#fff;border-radius:99px;min-width:36px;padding:0 9px;font-weight:800;font-size:22px;line-height:36px;opacity:0;transition:opacity .25s}
+.delta{top:calc(50% - 22px);left:8px;right:auto;background:var(--dark);color:#fff;border-radius:99px;min-width:36px;padding:0 9px;font-weight:800;font-size:22px;line-height:36px;opacity:0;transition:opacity .25s}
 .delta.p{left:auto;right:8px}
 .delta.on{opacity:1}
+.tile:has(.delta.m.on) .minus,.tile:has(.delta.p.on) .plus{color:transparent}
 </style>
 <main id="board"></main>
 
@@ -101,12 +104,13 @@ input{font:700 18px Rubik,system-ui,sans-serif;width:100%;height:48px;border:2px
 #rank{display:grid;gap:6px;margin-bottom:16px}
 #rank button{display:flex;align-items:center;gap:10px;background:var(--c);color:var(--dark);font-weight:700;text-align:left;opacity:.45}
 #rank button[aria-pressed=true]{opacity:1}
-#rank span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rank span{font-size:20px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rank svg{fill:currentColor;stroke:none;visibility:hidden}#rank [aria-pressed=true] svg{visibility:visible}
 #mode [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 <dialog id="dp" aria-labelledby="dpt"><h2 id="dpt">Spieler</h2>
 <label for="pname">Name</label><div class="row"><input id="pname" maxlength="20" autocomplete="off"></div>
+<section id="pknown" style="margin-bottom:18px"><div class="lab">Schon mal dabei</div><div id="pchips" class="chips"></div></section>
 <div class="row" style="margin-bottom:8px"><div><label for="ppts">Karten in der Mitte</label><input id="ppts" inputmode="numeric" maxlength="4" placeholder="0" autocomplete="off"></div><div><label for="prest">Im Ligretto-Stapel</label><input id="prest" inputmode="numeric" maxlength="4" placeholder="0" autocomplete="off"></div></div>
 <p id="psum" aria-live="polite"></p>
 <div class="lab">Farbe</div><div id="cols"></div>
@@ -115,24 +119,24 @@ input{font:700 18px Rubik,system-ui,sans-serif;width:100%;height:48px;border:2px
 <style>
 #list{display:grid;gap:8px;margin-bottom:8px}
 #list div{display:flex;gap:8px;background:var(--c);border-radius:14px;padding:6px}
-#list input{background:#fff;color:#1b1420;border-color:transparent;flex:1}
+#list input{font-size:21px;background:#fff;color:#1b1420;border-color:transparent;flex:1}
 #list button{background:none;color:var(--dark);width:44px;padding:0;display:grid;place-items:center}
 #lnew{width:100%;margin-bottom:20px}
 #known{margin-bottom:20px}#known[hidden]{display:none}
 #known header{padding:0;justify-content:space-between;font-size:14px}#tidy{background:none;padding:0;text-decoration:underline;font-size:14px}
-#chips{display:flex;flex-wrap:wrap;gap:8px}
-#chips button{font-weight:700;max-width:100%;display:flex;align-items:center;gap:8px;border:2px solid var(--line)}
-#chips span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#chips svg{width:18px;height:18px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font-size:19px;font-weight:700;max-width:100%;display:flex;align-items:center;gap:8px;border:2px solid var(--line)}
+.chips span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chips svg{width:18px;height:18px;flex:none}
 #table{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}
 #table li{display:flex;align-items:center;gap:12px;background:var(--c);color:var(--dark);border-radius:14px;padding:8px 14px;min-height:58px}
 #table b{font-size:26px;font-weight:800;width:1.3em}
-#table span{flex:1;font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#table span{flex:1;font-weight:700;font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #table div{text-align:right;font-size:14px;line-height:1.2}#table strong{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 #by [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 <dialog id="dn" aria-labelledby="dnt"><h2 id="dnt" tabindex="-1" style="outline:none">Wer spielt mit?</h2>
+<section id="known"><header><span>Schon mal dabei</span><button id="tidy" aria-pressed="false">Namen löschen</button></header><div id="chips" class="chips"></div></section>
 <div id="list"></div><button id="lnew">Neuer Spieler</button>
-<section id="known"><header><span>Schon mal dabei</span><button id="tidy" aria-pressed="false">Namen löschen</button></header><div id="chips"></div></section>
 <div class="stackb"><button class="main" data-close>Fertig</button></div></dialog>
 <dialog id="dr" aria-labelledby="drt"><h2 id="drt">Rangliste</h2>
 <div class="row" id="by"><button data-by="s">Dieses Spiel</button><button data-by="w">Siege</button></div>
@@ -182,12 +186,12 @@ function layout(){
 }
 function draw(){
   remember();
-  $('title').textContent='Spiel '+S.game;$('undo').disabled=!H.length;$('end').classList.toggle('hit',S.p.some(done));
+  $('game').textContent='Spiel '+S.game;$('undo').disabled=!H.length;$('end').classList.toggle('hit',S.p.some(done));
   const b=$('board'),top=best(),ids=S.p.map(p=>p.id).join();
   if(b.dataset.ids!==ids){b.dataset.ids=ids;
     b.innerHTML=S.p.map(p=>`<section class="tile" data-id="${+p.id}"><button class="half minus"></button><button class="half plus"></button><button class="name"></button><button class="back" hidden><svg viewBox="0 0 24 24"><path d="M8 5 3.5 9.5 8 14M4 9.500h10a5.500 5.500 0 0 1 0 11h-3"/></svg></button><div class="score" aria-live="polite"></div><div class="wins"></div><div class="bar"></div><div class="delta m"></div><div class="delta p"></div></section>`).join('')}
   S.p.forEach((p,i)=>{const t=b.children[i],q=s=>t.querySelector(s);
-    t.style.setProperty('--c',p.c);t.style.setProperty('--n',Math.max(2,String(p.s).length));
+    t.style.setProperty('--c',p.c);t.style.setProperty('--l',Math.max(5,p.name.length));t.style.setProperty('--n',Math.max(2,String(p.s).length));
     q('.score').textContent=fmt(p.s);
     q('.name').innerHTML=(top!==null&&p.s===top?CROWN:'')+`<span>${esc(p.name)}</span>`;
     q('.name').setAttribute('aria-label',p.name+' bearbeiten');
@@ -225,7 +229,8 @@ $('undo').onclick=()=>{if(!H.length)return;const{step,plus,minus,goal,low}=S;S={
 function addP(name){const id=S.next;change(()=>{const c=COL.find(c=>!S.p.some(p=>p.c===c))||COL[S.p.length%COL.length];
   S.p.push({id,name:name||'Spieler '+(S.p.length+1),c,s:0,w:0});S.next++})}
 // Namen aller Mitspieler auf einmal
-function chips(){const l=N.filter(n=>!S.p.some(p=>same(p.name,n)));if(!l.length)tidy=false;
+const absent=()=>N.filter(n=>!S.p.some(p=>same(p.name,n)));
+function chips(){const l=absent();if(!l.length)tidy=false;
   $('known').hidden=!l.length;$('tidy').textContent=tidy?'Fertig mit Löschen':'Namen löschen';$('tidy').setAttribute('aria-pressed',tidy);
   $('chips').innerHTML=l.map(n=>`<button data-n="${esc(n)}" aria-label="${esc(n)} ${tidy?'aus der Liste löschen':'mitspielen lassen'}"><span>${esc(n)}</span><svg viewBox="0 0 24 24"><path d="${tidy?'M6 6l12 12M18 6 6 18':'M5 12h14M12 5v14'}"/></svg></button>`).join('')}
 $('tidy').onclick=()=>{tidy=!tidy;chips()};
@@ -255,11 +260,14 @@ $('by').onclick=e=>{if(e.target.dataset.by){by=e.target.dataset.by;table()}};
 const roundPts=()=>Math.abs(num($('ppts')))*S.plus-Math.abs(num($('prest')))*S.minus;
 const sum=()=>{const d=roundPts();$('psum').textContent='Diese Runde: '+(d>0?'+':'')+fmt(d)+' Punkte'};
 $('ppts').oninput=$('prest').oninput=sum;
-function openP(id){cur=id;const p=S.p.find(p=>p.id===id);$('dpt').textContent=p.name;$('pname').value=p.name;$('ppts').value=$('prest').value='';sum();$('pdel').disabled=S.p.length<2;cols();$('dp').showModal();$('dpt').tabIndex=-1;$('dpt').style.outline='none';$('dpt').focus()}
+function openP(id){cur=id;const p=S.p.find(p=>p.id===id);$('dpt').textContent=p.name;$('pname').value=p.name;$('ppts').value=$('prest').value='';sum();
+  const l=absent();$('pknown').hidden=!l.length;$('pchips').innerHTML=l.map(n=>`<button data-n="${esc(n)}"><span>${esc(n)}</span></button>`).join('');
+  $('pdel').disabled=S.p.length<2;cols();$('dp').showModal();$('dpt').tabIndex=-1;$('dpt').style.outline='none';$('dpt').focus()}
 function cols(){const p=S.p.find(p=>p.id===cur);$('cols').innerHTML=COL.map((c,i)=>`<button style="--c:${c}" data-c="${c}" aria-label="Farbe ${i+1}" aria-pressed="${c===p.c}"></button>`).join('')}
 function keepName(){const p=S.p.find(p=>p.id===cur),v=$('pname').value.trim();if(p&&v&&v!==p.name)change(()=>{S.p.find(p=>p.id===cur).name=v})}
 $('dp').onclose=()=>{keepName();cur=null};
 $('pok').onclick=()=>{const d=roundPts(),id=cur;$('dp').close();if(d)book(id,d,'',0)};
+$('pchips').onclick=e=>{const b=e.target.closest('button');if(b){$('pname').value=b.dataset.n;$('pok').click()}};
 $('pname').onkeydown=e=>{if(e.key==='Enter')$('pok').click()};$('ppts').onkeydown=$('prest').onkeydown=e=>{if(e.key==='Enter')$('pok').click()};
 $('cols').onclick=e=>{const c=e.target.dataset.c;if(c){change(()=>{S.p.find(p=>p.id===cur).c=c});cols()}};
 $('pdel').onclick=()=>{const id=cur;cur=null;$('dp').close();change(()=>{S.p=S.p.filter(p=>p.id!==id)})};
